@@ -56,3 +56,7 @@ The review of this plan flagged titles that bundle related parts (T-01 server + 
 
 ## Time
 Build block 1 h 45 for 10 tickets (exam). If time runs short, cut the admin "undo" (R-21) first and record it as a gap - never a test or a rule.
+
+## Changes during the build
+- The trainee page moved from T-06 to T-07 (review of PR #24): the page cannot work without /api/me and the declaration form. Noted on issues #13 and #14.
+- A security-fix ticket was added after the audit: issue #29, PR #30 (also delivers the R-17 trainee notice found missing in the PR #27 review).

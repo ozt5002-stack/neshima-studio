@@ -13,13 +13,13 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 | 2 | Value & proposal | done | docs/02-proposal.md | Stop 0: Oz approved "כן, זה בסדר" (recommended option, 7,500 ₪ + 590 ₪/mo); PR #5 reviewed | |
 | 3 | Spec | done | docs/03-spec.md, qa/business-rules.md | Stop 1: chosen approach = B (Oz: "ב - אתר + עוזר"); PR #6 reviewed twice, merged | 2026-12-20 |
 | 4 | Architecture | done | docs/04-architecture.md | PR #7 reviewed twice, merged | |
-| 5 | Plan & tickets | in review | docs/05-plan.md, CONTRIBUTING.md, issues #8-#17 | | |
-| 6 | Build | todo | PRs #.. | tickets done: 0 / 10 | |
-| 7 | Security & privacy | todo | docs/security-audit.md | | |
-| 8 | QA | todo | qa/report.md | | |
-| 9 | Deploy | todo (local only) | docs/runbook.md | | |
-| 10 | Handover | todo | docs/10-handover.md | | |
-| - | Final audit | todo | docs/final-audit.md | Stop 2: | |
+| 5 | Plan & tickets | done | docs/05-plan.md, CONTRIBUTING.md, issues #8-#17 | PR #18 reviewed twice, merged | 2026-12-20 |
+| 6 | Build | done | PRs #19-#28, #30 | tickets done: 10 / 10 + security fix (#29); every PR: independent review + re-review, CI green, merged on Oz's standing approval "מזג כשכל השערים ירוקים" | 2026-12-20 |
+| 7 | Security & privacy | done | docs/security-audit.md, docs/database-definition.md | independent read-only audit agent; 0 critical/high; medium fixed in PR #28/#30 and re-reviewed; gaps listed | 2026-12-20 |
+| 8 | QA | done with gaps | qa/report.md, qa/eval-logs/ | both sides of R-01..R-21 tested (91 tests); evals 25/25; browser check; UX U-03/U-06 and real phone = GAP | 2026-12-20 |
+| 9 | Deploy | local only (by the brief) | docs/runbook.md | not deployed - reasons and go-live list in the runbook | 2026-12-20 |
+| 10 | Handover | done | docs/10-handover.md (Hebrew) | weekly status format, response times, retainer scope, monthly value report, Michal's acceptance checks | 2026-12-20 |
+| - | Final audit | done | docs/final-audit.md | Stop 2: waiting for Oz | 2026-12-20 |
 
 ## Stage 0 evidence
 - Right folder: `git rev-parse --show-toplevel` → `Desktop/neshima-studio`.
@@ -32,16 +32,19 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 - Tools: `security-privacy`, `qa-debug` installed. gstack `/review` and `/qa` listed; independent review is done by a separate reviewer agent, browser check by the built-in browser.
 
 ## Open decisions and questions for Oz
-- Anthropic API key: asked, not answered yet. The assistant must run without a key (graceful message); evals need the key.
+- Anthropic API key: Oz put it in `.env` himself (checked by length and prefix only). Evals ran 4 times.
+- Stop 2: Oz to confirm the result does what was agreed.
 
 ## Exam time plan (4 hours, exam profile)
 | Block | Planned | Actual |
 |---|---|---|
 | 0-2 Setup, diagnosis, proposal | 30 min | ~35 min |
 | 3-5 Spec, architecture, plan | 45 min | ~60 min (two review rounds each) |
-| 6 Build | 1 h 45 | |
-| 7-8 Security + QA | 35 min | |
+| 6 Build | 1 h 45 | longer than planned (each PR: review + fix + re-review) |
+| 7-8 Security + QA | 35 min | longer than planned |
 | 9-10 + final audit | 25 min | |
+
+Git timestamps (UTC): first commit 19:32, last code merge (PR #30) 20:50. Time before the first commit (reading the brief, setup questions, the key) is not in git. The work ran past the 4-hour box; Oz chose to continue to the end rather than stop after T-07.
 
 ## Notes for the next session
 - The 72-hour exam time box in rules.md was scaled to 4 hours, same proportions, cut scope not quality.
