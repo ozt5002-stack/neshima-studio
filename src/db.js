@@ -72,10 +72,6 @@ CREATE TABLE IF NOT EXISTS sessions (
   trainee_id INTEGER REFERENCES trainees(id),
   expires_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS admin_attempts (
-  id INTEGER PRIMARY KEY,
-  at TEXT NOT NULL
-);
 CREATE TABLE IF NOT EXISTS assistant_usage (
   hour TEXT NOT NULL,
   trainee_id INTEGER NOT NULL,
