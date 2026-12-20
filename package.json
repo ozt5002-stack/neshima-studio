@@ -25,7 +25,7 @@
   "homepage": "https://github.com/ozt5002-stack/neshima-studio#readme",
   "dependencies": {
     "@anthropic-ai/sdk": "1.23.0",
-    "express": "^4.22.3"
+    "express": "4.22.3"
   },
   "private": true,
   "engines": {

@@ -22,6 +22,7 @@ function consoleSms(phone, code) {
 const db = openDb(dbFile());
 seed(db);
 ensureClasses(db);
+require('./auth').purgeExpired(db);
 const routes = [require('./routes/schedule').mount, require('./routes/declaration').mount, require('./routes/bookings').mount, require('./routes/admin').mount, require('./routes/assistant').mount];
 const app = createApp({ db, adminPassword: process.env.ADMIN_PASSWORD, sendCode: consoleSms, routes });
 app.listen(PORT, HOST, () => console.log(`Neshima studio running at http://${HOST}:${PORT}`));
