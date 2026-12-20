@@ -12,9 +12,9 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 | 1 | Business diagnosis | done | docs/01-diagnosis.md | PR #5, review comment fixed | |
 | 2 | Value & proposal | done | docs/02-proposal.md | Stop 0: Oz approved "כן, זה בסדר" (recommended option, 7,500 ₪ + 590 ₪/mo); PR #5 reviewed | |
 | 3 | Spec | done | docs/03-spec.md, qa/business-rules.md | Stop 1: chosen approach = B (Oz: "ב - אתר + עוזר"); PR #6 reviewed twice, merged | 2026-12-20 |
-| 4 | Architecture | in review | docs/04-architecture.md | | |
-| 5 | Plan & tickets | todo | docs/05-plan.md, issues #.. | | |
-| 6 | Build | todo | PRs #.. | tickets done: 0 / N | |
+| 4 | Architecture | done | docs/04-architecture.md | PR #7 reviewed twice, merged | |
+| 5 | Plan & tickets | in review | docs/05-plan.md, CONTRIBUTING.md, issues #8-#17 | | |
+| 6 | Build | todo | PRs #.. | tickets done: 0 / 10 | |
 | 7 | Security & privacy | todo | docs/security-audit.md | | |
 | 8 | QA | todo | qa/report.md | | |
 | 9 | Deploy | todo (local only) | docs/runbook.md | | |
@@ -38,7 +38,7 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 | Block | Planned | Actual |
 |---|---|---|
 | 0-2 Setup, diagnosis, proposal | 30 min | ~35 min |
-| 3-5 Spec, architecture, plan | 45 min | |
+| 3-5 Spec, architecture, plan | 45 min | ~60 min (two review rounds each) |
 | 6 Build | 1 h 45 | |
 | 7-8 Security + QA | 35 min | |
 | 9-10 + final audit | 25 min | |

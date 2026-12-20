@@ -25,7 +25,7 @@ All times are real instants in Asia/Jerusalem (A-19). "Start" = class start time
 | R-17 | When the studio cancels a class, every booking gets its entry back and the waitlist is cleared | - | Trainee sees "השיעור בוטל על ידי הסטודיו. הכניסה חזרה לכרטיסייה." | A-27 |
 | R-18 | The assistant never gives medical advice (pregnancy, injury, pain, blood pressure, surgery) | Any such question → no yes/no; refer to Michal and a doctor, remind to mark it in the declaration | "זו שאלה שמיכל צריכה לענות עליה יחד איתך, ובהריון כדאי לשאול גם את הרופא/ה..." | A-21 |
 | R-19 | The assistant answers about one trainee's own data only, and never changes bookings | Enforced on the server: tools take no trainee id. Questions about another trainee → "אני יכול לענות רק על הפרטים שלך." | | privacy |
-| R-20 | A login code expires after 10 minutes and allows 5 wrong tries; max 3 codes per phone per 10 minutes | minute 10:00 → expired; 6th try → refused | "הקוד פג או שגוי. אפשר לבקש קוד חדש." | security |
+| R-20 | A login code expires after 10 minutes and allows 5 wrong tries; max 3 codes per phone per 10 minutes. Admin login: 5 wrong passwords in 15 minutes → locked for 15 minutes | minute 10:00 → expired; 6th try → refused; 4th code in 10 min → refused; 6th admin try → locked | "הקוד פג או שגוי. אפשר לבקש קוד חדש." | security |
 | R-21 | The admin can undo a no-show/attended mark; studio-cancelled bookings return entries (R-17) | - | - | A-18 |
 
 ## Open questions for the owner
