@@ -1,7 +1,7 @@
 # Business rules - Neshima Studio
 
 The judge for QA. Numbered, with the edges. Change a rule here first, then the code.
-Last changed: 2026-12-20 (after review of PR #6: R-02/03/07/09/10/12/13/15/16 edges, R-20, R-21, Q-4).
+Last changed: 2026-12-20 (PR #18: R-20 admin lockout; before that PR #6: R-02/03/07/09/10/12/13/15/16 edges, R-20, R-21, Q-4).
 All times are real instants in Asia/Jerusalem (A-19). "Start" = class start time.
 
 | Id | Rule | Limits and edges (inclusive?) | When refused, the user sees | Source |

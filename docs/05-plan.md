@@ -51,5 +51,8 @@ Riskiest unknown first? The model call (T-10) is the riskiest, but it needs data
 | Michal marks no-show, count stays reduced | T-09 |
 | full flow in browser | QA (stage 8) |
 
+## Ticket size (conscious trade-off)
+The review of this plan flagged titles that bundle related parts (T-01 server + CI, T-05 two logins, T-08 book + cancel + waitlist, T-09 admin screen). Each is one user-visible capability that cannot be tested half-built in this app; splitting them would add ~8 PR/review cycles the 4-hour exam cannot hold. Recorded here and in `docs/retrospective.md` rather than hidden.
+
 ## Time
 Build block 1 h 45 for 10 tickets (exam). If time runs short, cut the admin "undo" (R-21) first and record it as a gap - never a test or a rule.
