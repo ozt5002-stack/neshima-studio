@@ -12,4 +12,4 @@ input{font-size:1rem;padding:8px;border:1px solid #ccc;border-radius:8px}
 .chat{border:1px solid #eee;border-radius:8px;padding:8px;max-height:280px;overflow:auto;margin-bottom:8px}
 .me{text-align:left;color:#5b7f6e} .bot{white-space:pre-wrap}
 .notice{font-size:.85rem;background:#f3efe8;padding:8px;border-radius:8px}
-label{display:block;margin:6px 0} .flag{color:#b45309;font-weight:bold}
+label{display:block;margin:6px 0} .wide{width:70%} fieldset{border:0;padding:0;margin:0 0 8px} legend{margin:8px 0 4px} .flag{color:#b45309;font-weight:bold}

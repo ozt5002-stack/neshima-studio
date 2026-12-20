@@ -14,7 +14,7 @@ function flash(text, ok = true) { const f = $('flash'); f.textContent = text; f.
 
 const QUESTIONS = [['pregnant', 'האם את בהריון?'], ['injury', 'האם יש לך פציעה (גב, ברכיים, כתפיים או אחר)?'], ['surgeryLastYear', 'האם עברת ניתוח בשנה האחרונה?'], ['bloodPressure', 'האם יש לך בעיית לחץ דם?']];
 for (const [key, label] of QUESTIONS) {
-  const wrap = el('div'); wrap.appendChild(el('p', label));
+  const wrap = el('fieldset'); wrap.appendChild(el('legend', label));
   for (const [val, txt] of [['true', 'כן'], ['false', 'לא']]) {
     const l = el('label'); const i = document.createElement('input');
     i.type = 'radio'; i.name = key; i.value = val; l.appendChild(i); l.appendChild(document.createTextNode(' ' + txt)); wrap.appendChild(l);
