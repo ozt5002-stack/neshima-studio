@@ -19,6 +19,12 @@ test('S-08: state changes must be JSON; unknown Host refused', async () => {
     const http = require('node:http');
     const status = await new Promise((r) => http.get({ host: '127.0.0.1', port: new URL(app.base).port, path: '/health', headers: { Host: 'evil.example' } }, (res) => r(res.statusCode)));
     assert.strictEqual(status, 421);
+    for (const h of ['localhost', '[::1]', '127.0.0.1']) {
+      const s = await new Promise((r) => http.get({ host: '127.0.0.1', port: new URL(app.base).port, path: '/health', headers: { Host: `${h}:3000` } }, (res) => r(res.statusCode)));
+      assert.strictEqual(s, 200, h);
+    }
+    const bodyless = await fetch(app.base + '/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    assert.strictEqual(bodyless.status, 200, 'bodyless JSON POST works');
     const ok = await app.anon('GET', '/health');
     assert.strictEqual(ok.status, 200);
     assert.strictEqual(ok.headers.get('referrer-policy'), 'no-referrer');
@@ -29,11 +35,15 @@ test('S-08: state changes must be JSON; unknown Host refused', async () => {
 test('S-01: 30 wrong codes in 10 minutes across all phones -> verify refused for everyone', () => {
   const db = openDb(':memory:'); seed(db); A.resetAdminFails();
   const send = () => {};
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 29; i++) {
     const phone = '05000001' + String(i).padStart(2, '0');
     A.requestCode(db, phone, send, i);
-    assert.throws(() => A.verifyCode(db, phone, '000000', i + 1));
+    assert.throws(() => A.verifyCode(db, phone, '000000', i + 1), /הקוד פג/);
   }
+  let c29; A.requestCode(db, '0500000002', (p, c) => { c29 = c; }, 50);
+  assert.ok(A.verifyCode(db, '0500000002', c29, 51), 'after 29 failures login still works');
+  A.requestCode(db, '0500000199', send, 52);
+  assert.throws(() => A.verifyCode(db, '0500000199', '000000', 53), /הקוד פג/); // 30th failure
   let code; A.requestCode(db, '0500000001', (p, c) => { code = c; }, 100);
   assert.throws(() => A.verifyCode(db, '0500000001', code, 101), /יותר מדי/);
   assert.ok(A.verifyCode(db, '0500000001', code, 10 * 60000 + 30), 'OK again after the window');
