@@ -2,7 +2,7 @@
 // Fails (exit 1) if a secrets file or a database file is tracked by git.
 const { execSync } = require('node:child_process');
 
-const FORBIDDEN = [/(^|\/)\.env$/, /\.db$/, /\.db-wal$/, /\.db-shm$/, /\.db-journal$/];
+const FORBIDDEN = [/(^|\/)\.env(\.(?!example$)[^/]+)?$/, /\.db$/, /\.db-wal$/, /\.db-shm$/, /\.db-journal$/];
 
 function forbidden(files) {
   return files.filter((f) => FORBIDDEN.some((re) => re.test(f)));

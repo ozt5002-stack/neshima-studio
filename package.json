@@ -16,8 +16,6 @@
     "type": "git",
     "url": "git+https://github.com/ozt5002-stack/neshima-studio.git"
   },
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/ozt5002-stack/neshima-studio/issues"

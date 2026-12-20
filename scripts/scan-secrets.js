@@ -10,7 +10,7 @@ function scan(files) {
   const hits = [];
   for (const f of files) {
     let text;
-    try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    try { text = fs.readFileSync(f, 'utf8'); } catch { if (fs.existsSync(f)) hits.push(f + ' (unreadable)'); continue; }
     if (KEY_PATTERN.test(text)) hits.push(f);
   }
   return hits;
