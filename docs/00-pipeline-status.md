@@ -11,7 +11,7 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 | 0 | Setup | done with 2 known gaps (no Projects board; CI check added in T-01) | repo, protection, issues #1-#4 | see "Stage 0 evidence" below | 2026-12-20 |
 | 1 | Business diagnosis | done | docs/01-diagnosis.md | PR #5, review comment fixed | |
 | 2 | Value & proposal | done | docs/02-proposal.md | Stop 0: Oz approved "כן, זה בסדר" (recommended option, 7,500 ₪ + 590 ₪/mo); PR #5 reviewed | |
-| 3 | Spec | todo | docs/03-spec.md | Stop 1: chosen approach = | |
+| 3 | Spec | in review | docs/03-spec.md, qa/business-rules.md | Stop 1: chosen approach = B (Oz: "ב - אתר + עוזר") | 2026-12-20 |
 | 4 | Architecture | todo | docs/04-architecture.md | | |
 | 5 | Plan & tickets | todo | docs/05-plan.md, issues #.. | | |
 | 6 | Build | todo | PRs #.. | tickets done: 0 / N | |
@@ -32,7 +32,7 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 - Tools: `security-privacy`, `qa-debug` installed. gstack `/review` and `/qa` listed; independent review is done by a separate reviewer agent, browser check by the built-in browser.
 
 ## Open decisions and questions for Oz
-- Stop 1: approach.
+- Anthropic API key: asked, not answered yet. The assistant must run without a key (graceful message); evals need the key.
 
 ## Exam time plan (4 hours, exam profile)
 | Block | Planned | Actual |
