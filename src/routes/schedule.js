@@ -21,7 +21,7 @@ function scheduleFor(db, traineeId, now = Date.now()) {
         id: c.id, startsAt: c.starts_at, durationMin: c.duration_min, title: c.title, instructor: c.instructor,
         capacity: c.capacity, cancelled: !!c.cancelled,
         booked: n.booked || 0, waitlist: n.waitlist || 0,
-        names: names.all(c.id).map((t) => `${t.first_name} ${t.last_initial}.`.trim()),
+        names: names.all(c.id).map((t) => (t.last_initial ? `${t.first_name} ${t.last_initial}.` : t.first_name)),
         myStatus: m ? m.status : null,
       };
     });
