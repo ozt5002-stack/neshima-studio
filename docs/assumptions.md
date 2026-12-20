@@ -28,9 +28,9 @@ Michal is not available. Every answer she would give is written here as
 | A-17 | A declaration with any "yes" (pregnancy, injury, surgery, blood pressure) does not block booking; a neutral flag shows on the admin class list, the details only when the declaration is opened | The decision is professional, not the system's | Add a block until Michal approves |
 | A-18 | Only Michal marks attendance / no-show; a trainee cannot book the same class twice | Prevent double booking | - |
 | A-19 | Studio time zone is Asia/Jerusalem; all limits are calculated on real time instants, so the daylight-saving change cannot add or remove an hour by mistake | Kfar Saba | - |
-| A-24 | A card's 4 months start on the purchase date Michal enters; it is valid until the same date 4 months later, end of day | Her words: "4 months from the day of purchase" | - |
+| A-24 | A card's 4 months start on the purchase date Michal enters; it is valid until the same date 4 months later, end of day; if that date does not exist (31 Oct → 31 Feb), the last day of that month | Her words: "4 months from the day of purchase" | - |
 | A-25 | Cards are sold and paid outside the system (cash / Bit); Michal records each sale in the admin | Real payment is not required, and she has no payment system today | Add payment integration (out of scope) |
-| A-26 | Waitlist promotion skips anyone with no valid card or no free entry and moves to the next | The entry-at-booking rule must hold | - |
+| A-26 | Waitlist promotion skips anyone with no valid card, no free entry or no valid health declaration and moves to the next | The entry-at-booking rule must hold | - |
 | A-27 | When the studio cancels a class, every booking is refunded its entry and the waitlist is cleared | The trainee did nothing wrong | - |
 | A-28 | The waitlist follows the same 7-day window; booking and waitlist close at the class start time | One rule for both is easier to explain | - |
 | A-29 | A health declaration is valid for 12 months; after that she is asked to fill it again before the next booking | Health changes; 12 months matches "surgery in the last year" | Change the period |
@@ -42,7 +42,7 @@ Michal is not available. Every answer she would give is written here as
 | A-20 | All trainees see who is registered to every class | Everyone sees **how many** are registered. A trainee's first name + initial is shown to others only if she ticked "show my name in class lists" (off by default) | A name plus where and when she will be is personal data, and showing it to ~180 people is a use she did not agree to when she gave her number. Privacy law (and Amendment 13) points to consent and minimisation; opt-in is the safe reading. This is our reading, not legal advice. The community goal stays, by choice |
 | A-21 | The assistant says "yes, Pilates in pregnancy is fine" | The assistant never gives medical answers. It says this depends on the stage of pregnancy and her doctor, asks her to mark it in the health declaration and talk to Michal before class | A wrong medical answer can hurt someone and is a liability for the studio. Michal can still tell each woman herself |
 | A-22 | Promotions via WhatsApp | Not built. When built: only to trainees who opted in to marketing, separate from reminders, with an "unsubscribe" in every message | Israeli Communications Law §30A ("spam law") requires prior consent for ads; fines per message |
-| A-23 | WhatsApp reminders a day before | Not sent for real. The system builds the list of reminders due (a job a WhatsApp provider can call later) | Exam: real WhatsApp not required; needs a Meta Business account and paid templates |
+| A-23 | WhatsApp reminders a day before | Not built in this version (extended option in the proposal) | Exam: real WhatsApp not required; needs a Meta Business account and paid templates |
 
 ## Product / technical
 
@@ -51,5 +51,5 @@ Michal is not available. Every answer she would give is written here as
 | A-30 | Trainees log in with phone number + a one-time 6-digit code. Locally the code is printed in the server console instead of sent by SMS | Trainees already identify by phone; no passwords to forget | Add SMS provider (out of scope) |
 | A-31 | Michal logs in to the admin with a password she sets in `.env` | One admin, local product | Add proper user management |
 | A-32 | Runs on one computer (local), SQLite file | Exam: cloud not required | Move to Postgres + hosting (in the proposal) |
-| A-33 | Health declarations are kept while the trainee is active + 1 year, then deleted | Minimisation; no legal reason to keep longer was given | Adjust retention after a lawyer's view |
+| A-33 | Health declarations are kept while the trainee is active + 1 year, then deleted by Michal by hand (not automated in v1; handover explains) | Minimisation; no legal reason to keep longer was given | Adjust retention after a lawyer's view |
 | A-34 | The schedule is 14 fixed weekly classes (Sun-Fri), seeded from a list Michal would give | She said 14 a week | Admin can add/remove classes |

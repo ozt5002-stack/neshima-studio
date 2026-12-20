@@ -30,7 +30,7 @@ Secondary: double bookings per week. Today ~1. Target 0 (enforced by the system;
 In:
 - schedule of 14 weekly classes, Sun-Fri; booking window 7 days;
 - book, cancel, waitlist with automatic promotion;
-- punch card: 10 entries, 4 months, entry at booking, rules R-01..R-19;
+- punch card: 10 entries, 4 months, entry at booking, rules R-01..R-21;
 - health declaration (pregnancy, injuries, surgery in last 12 months, blood pressure) with privacy notice + consent checkbox; read only on the admin screen (Michal, and the second instructor through it); class lists show a neutral flag, not the category;
 - assistant that answers from live data with read-only tools bound **on the server** to the logged-in trainee (the model cannot choose whose data), and refers every medical question; the privacy notice says questions are processed by an AI provider (Anthropic) without health data or phone numbers;
 - admin screen: class lists, mark attended / no-show (and undo), record a card sale, cancel a class, health flags;
