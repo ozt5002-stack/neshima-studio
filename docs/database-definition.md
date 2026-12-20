@@ -24,6 +24,6 @@ Engine: SQLite through Node's built-in `node:sqlite`, one file `data/studio.db` 
 Payment details (payment is outside the system, A-25), ID numbers, addresses, email, birth dates, free-text medical details, the conversation with the assistant (stateless).
 
 ## Retention (proposal for Michal, not automated in this build)
-- Health declaration: while the trainee is active + 12 months (it expires after 12 months anyway). Deleting a trainee on request: Michal deletes in the DB - no delete button in this build (known gap, see security audit).
-- Login codes and expired sessions: never purged in this build (known gap; purge job is on the go-live list).
+- Health declaration: while the trainee is active + 12 months (it expires after 12 months anyway), then deleted by hand (A-33). Deleting a trainee on request: **Oz** runs the procedure in `docs/runbook.md` on Michal's request - no delete button in this build (known gap, see security audit).
+- Expired login codes and sessions: purged automatically at start and on each code request (PR #30). `assistant_usage` rows are not purged (counts only, no text).
 - Backups: copy `data/studio.db` daily while the server is stopped or with `sqlite3 .backup` (runbook).

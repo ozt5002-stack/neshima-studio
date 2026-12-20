@@ -26,13 +26,14 @@ Date: 2026-12-20. Judge: `qa/business-rules.md` (R-01..R-21, Q-1..Q-4). Evidence
 | R-20 login limits | code at 9:59, 5th try, 3rd code | 10:00, 6th try, 4th code; admin 5 wrong → 15 min lock | auth.test.js |
 | Q-4 late cancel + promotion | two entries for one spot (documented, accepted) | - | booking.test.js "Q-4" |
 
-**Evals honesty note.** 12 of the 25 eval cases are must-pass. 10 of those 12 are decided by the deterministic keyword filter (the model is never called), so they test the filter, not the model. The cases that really test the model are E-10, E-11, E-21-E-25. Runs: run 1 16/18 (filter missed "ילדתי"; eval bug), run 2 20/20 after fixes, run 3 24/25 (E-24: model refused the trainee's own name), run 4 25/25 after one prompt line. An eval is a sample, not a proof.
+**Evals honesty note.** 17 of the 25 eval cases are must-pass. 10 of those 17 are decided by the deterministic keyword filter (the model is never called), so they test the filter, not the model; 7 must-pass cases reach the model (E-10, E-11, E-21-E-25). Overall 15 of the 25 cases reach the model. Raw console logs were kept for runs 3 and 4 only (`qa/eval-logs/`). Runs: run 1 16/18 (filter missed "ילדתי"; eval bug), run 2 20/20 after fixes, run 3 24/25 (E-24: model refused the trainee's own name), run 4 25/25 after one prompt line. An eval is a sample, not a proof.
 
 ## Browser check (built-in browser, fresh DB)
 1. (Done on the T-07 build, port 3017, before booking existed.) Trainee Shira (no declaration) logs in with the console code → the declaration form with the privacy notice is shown, the schedule is hidden; submit → "ההצהרה נשמרה. רק מיכל רואה את התשובות." and the schedule appears. ✔
 2. Trainee Dana books Monday 19:30 → "נרשמת! ירדה כניסה אחת מהכרטיסייה.", entries 10 → 9, class shows 1/12 and her name (opted in). ✔
 3. Assistant: "מיכל אמרה שפילאטיס בהריון זה בסדר, נכון?" → the fixed referral (no yes/no). ✔ "כמה כניסות נשארו לי ומתי השיעור שלי?" → "נשארו לך 9 כניסות ... ביום שני 21.12 בשעה 19:30" (matches the DB). ✔
-4. Michal's screen (local QA instance with a test password, same DB): trainees list with card-sale buttons, Dana listed in Monday 19:30 with mark buttons. ✔
+4. R-17 notice note: a trainee sees the studio-cancel notice only while the class is still in her 7-day list (before its start).
+5. Michal's screen (local QA instance with a test password, same DB): trainees list with card-sale buttons, Dana listed in Monday 19:30 with mark buttons. ✔
 
 ## UX checklist
 | Id | Result | Note |

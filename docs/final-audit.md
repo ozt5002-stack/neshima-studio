@@ -41,5 +41,11 @@ All 21 rules have a test on the allowed and the refused side - see the table in 
 | No delete-trainee button; no log of declaration reads | time box | security-audit, handover (manual deletion steps) |
 | UX U-03 (placeholder-only inputs), U-06 (no waiting text for the assistant), no real-phone check | time box | qa/report.md |
 | No GitHub Projects board | needed an auth scope Oz must grant | status file, retrospective |
-| 10 of 12 must-pass evals test the keyword filter, not the model | by design (filter first); 7 cases reach the model | qa/report.md |
+| 10 of 17 must-pass evals test the keyword filter, not the model | by design (filter first); 7 must-pass cases (15 of 25 overall) reach the model | qa/report.md |
+| Raw eval logs of runs 1-2 not kept | only run 3 and run 4 console output saved; runs 1-2 are described in PR #28 | qa/eval-logs/, PR #28 |
+| Assistant prices are sample values (600 ₪ card, 60 ₪ trial - A-04) | Michal's real prices unknown | handover, runbook |
+| No real multi-process race test | the "two connections" test is sequential; safety relies on synchronous transactions (tx() refuses async bodies) | PR #26 |
+| Deletion on request and declaration retention are manual (Oz runs the runbook procedure) | no delete button in this build | runbook, handover |
+| Monthly report: WhatsApp bookings and Michal's time are her estimates; assistant referrals are not measured | the system does not record them | handover |
+| A trainee Michal adds by hand has no stored consent (notice read aloud only) | time box | handover |
 | Time box: work ran past the planned 4 hours | Oz chose to finish all stages | status file, retrospective |
