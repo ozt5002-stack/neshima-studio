@@ -37,6 +37,10 @@ function mount(app, { db }) {
 
   app.post('/api/admin/classes/:id/cancel', handle((req) => {
     requireAdmin(req);
+    const cls = db.prepare('SELECT starts_at, cancelled FROM classes WHERE id = ?').get(Number(req.params.id));
+    if (!cls) throw bad('שיעור לא נמצא.');
+    if (cls.cancelled) throw bad('השיעור כבר בוטל.');
+    if (Date.parse(cls.starts_at) <= Date.now()) throw bad('אי אפשר לבטל שיעור שכבר התחיל או עבר.');
     return B.studioCancel(db, Number(req.params.id));
   }));
 
@@ -52,8 +56,8 @@ function mount(app, { db }) {
     const first = String(req.body.firstName || '').trim().slice(0, 30);
     const initial = String(req.body.lastInitial || '').trim().slice(0, 2);
     if (!first) throw bad('צריך שם פרטי.');
-    const r = db.prepare('INSERT OR IGNORE INTO trainees (phone, first_name, last_initial) VALUES (?, ?, ?)').run(phone, first, initial);
-    if (!r.changes) throw bad('המספר כבר רשום.');
+    if (db.prepare('SELECT 1 FROM trainees WHERE phone = ?').get(phone)) throw bad('המספר כבר רשום.');
+    const r = db.prepare('INSERT INTO trainees (phone, first_name, last_initial) VALUES (?, ?, ?)').run(phone, first, initial);
     return { ok: true, id: Number(r.lastInsertRowid) };
   }));
 
@@ -63,7 +67,9 @@ function mount(app, { db }) {
     const id = Number(req.params.id);
     if (!db.prepare('SELECT 1 FROM trainees WHERE id = ?').get(id)) throw bad('מתאמנת לא נמצאה.');
     const purchasedOn = req.body.purchasedOn || israelDate(Date.now());
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(purchasedOn)) throw bad('תאריך לא תקין.');
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(purchasedOn);
+    const d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (!d || d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw bad('תאריך לא תקין.');
     db.prepare('INSERT INTO cards (trainee_id, purchased_on) VALUES (?, ?)').run(id, purchasedOn);
     return { ok: true, message: 'כרטיסייה של 10 כניסות נוספה.' };
   }));

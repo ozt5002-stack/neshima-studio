@@ -43,15 +43,15 @@ async function load() {
     s.appendChild(info);
     if (!c.cancelled) s.appendChild(button('ביטול השיעור', async () => {
       if (!confirm('לבטל את השיעור? כל הנרשמות יקבלו את הכניסה בחזרה ורשימת ההמתנה תימחק.')) return;
-      const r = await api(`/api/admin/classes/${c.id}/cancel`, { method: 'POST' }); flash(`השיעור בוטל. ${r.refunded} כניסות הוחזרו.`); await load();
+      const r = await api(`/api/admin/classes/${c.id}/cancel`, { method: 'POST' }); flash(`השיעור בוטל. ${r.refunded} כניסות הוחזרו, ${r.cleared} יצאו מרשימת ההמתנה.`); await load();
     }, true));
     box.appendChild(s);
   }
   const { trainees } = await api('/api/admin/trainees');
   const tl = $('tList'); tl.replaceChildren();
   for (const t of trainees) {
-    const row = el('div', null, 'class'); row.appendChild(el('span', `${t.first_name} ${t.last_initial}. · ${t.phone}`));
-    row.appendChild(button('נמכרה כרטיסייה היום', async () => { const r = await api(`/api/admin/trainees/${t.id}/cards`, { method: 'POST', body: {} }); flash(r.message); }, true));
+    const row = el('div', null, 'class'); row.appendChild(el('span', `${t.first_name}${t.last_initial ? ' ' + t.last_initial + '.' : ''} · ${t.phone}`));
+    row.appendChild(button('נמכרה כרטיסייה היום', async () => { if (!confirm(`לרשום כרטיסייה חדשה (10 כניסות) ל${t.first_name}?`)) return; const r = await api(`/api/admin/trainees/${t.id}/cards`, { method: 'POST', body: {} }); flash(r.message); }, true));
     tl.appendChild(row);
   }
 }
