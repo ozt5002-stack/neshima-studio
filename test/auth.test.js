@@ -47,10 +47,12 @@ test('codes are stored hashed, never in clear', () => {
   assert.ok(!row.code_hash.includes(sent[0]));
 });
 
-test('unknown phone gets the same silent answer and no code', () => {
+test('unknown phone: same answer, no code sent, and the same 3-per-10-minutes limit as a known phone', () => {
   const { db, sent, send } = setup();
-  assert.doesNotThrow(() => A.requestCode(db, '0509999999', send, 0));
+  for (let i = 0; i < 3; i++) assert.doesNotThrow(() => A.requestCode(db, '0509999999', send, i));
   assert.strictEqual(sent.length, 0);
+  assert.throws(() => A.requestCode(db, '0509999999', send, 10), /יותר מדי/);
+  assert.throws(() => A.verifyCode(db, '0509999999', '123456', 20), /הקוד פג/);
 });
 
 test('session gives the trainee id; logout ends it; token stored hashed', () => {
@@ -68,8 +70,25 @@ test('R-20 admin: 5 wrong passwords lock for 15 minutes', () => {
   A.resetAdminFails();
   const pw = 'correct-horse-1';
   for (let i = 0; i < 5; i++) assert.throws(() => A.adminLogin(db, 'nope', pw, 1000), /סיסמה שגויה/);
-  assert.throws(() => A.adminLogin(db, pw, pw, 2000), /יותר מדי/);
-  assert.ok(A.adminLogin(db, pw, pw, 1000 + 15 * MIN + 1));
+  assert.throws(() => A.adminLogin(db, pw, pw, 1000 + 15 * MIN - 1), /יותר מדי/, 'still locked just before 15 minutes');
+  assert.ok(A.adminLogin(db, pw, pw, 1000 + 15 * MIN));
+});
+
+test('R-20 admin: lock counts from the 5th failure, not the first', () => {
+  const { db } = setup();
+  A.resetAdminFails();
+  const pw = 'correct-horse-1';
+  for (let i = 0; i < 4; i++) assert.throws(() => A.adminLogin(db, 'nope', pw, 0));
+  assert.throws(() => A.adminLogin(db, 'nope', pw, 14 * MIN));
+  assert.throws(() => A.adminLogin(db, pw, pw, 14 * MIN + 2 * MIN), /יותר מדי/, '2 min after the 5th: locked');
+});
+
+test('admin session lasts 8 hours', () => {
+  const { db } = setup();
+  A.resetAdminFails();
+  const token = A.adminLogin(db, 'correct-horse-1', 'correct-horse-1', 0);
+  assert.ok(A.sessionFor(db, token, 8 * 60 * MIN - 1));
+  assert.strictEqual(A.sessionFor(db, token, 8 * 60 * MIN), null);
 });
 
 test('HTTP: verify-code sets an HttpOnly SameSite=Strict cookie; wrong code gives a Hebrew 401', async () => {
