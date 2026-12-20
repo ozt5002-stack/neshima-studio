@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו נשימה - ניהול</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><h1>ניהול הסטודיו</h1><button id="logout" class="secondary hidden">יציאה</button></header>
+<main>
+  <div id="flash" class="msg hidden" role="status" aria-live="polite"></div>
+  <section id="login"><h2>כניסת מנהלת</h2>
+    <label for="pw">סיסמה</label><input id="pw" type="password" autocomplete="current-password"> <button id="doLogin">כניסה</button></section>
+  <section id="trainees" class="hidden"><h2>מתאמנות וכרטיסיות</h2>
+    <p class="muted">תשלום על כרטיסייה מתקבל מחוץ למערכת (מזומן / ביט). כאן רק רושמים את הקנייה.</p>
+    <div><input id="tPhone" placeholder="טלפון 05XXXXXXXX"> <input id="tFirst" placeholder="שם פרטי"> <input id="tInitial" placeholder="אות" maxlength="2" size="2"> <button id="addTrainee">הוספת מתאמנת</button></div>
+    <p class="notice">הודעת פרטיות למתאמנת חדשה: הטלפון והשם נשמרים אצל הסטודיו לצורך הרשמה לשיעורים וקשר בלבד. אפשר לבקש לראות, לתקן או למחוק.</p>
+    <div id="tList"></div></section>
+  <section id="classes" class="hidden"><h2>שיעורים קרובים</h2><div id="cList"></div></section>
+</main>
+<script src="/admin.js"></script>
+</body></html>
