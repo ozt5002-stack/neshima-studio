@@ -1,0 +1,33 @@
+{
+  "name": "neshima-studio",
+  "version": "1.0.0",
+  "description": "Booking and assistant for Neshima studio",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test",
+    "scan-secrets": "node scripts/scan-secrets.js",
+    "check-files": "node scripts/check-files.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozt5002-stack/neshima-studio.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ozt5002-stack/neshima-studio/issues"
+  },
+  "homepage": "https://github.com/ozt5002-stack/neshima-studio#readme",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}
