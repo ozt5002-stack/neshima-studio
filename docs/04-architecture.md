@@ -11,6 +11,7 @@ Input: `docs/03-spec.md` (approach B chosen at Stop 1), `qa/business-rules.md`.
 | Rules module (`src/rules.js`) | pure functions for R-01..R-17 (time windows, capacity, card validity). Deterministic, unit-tested |
 | Booking service (`src/booking.js`) | book / cancel / waitlist / promote inside one DB transaction |
 | Database (SQLite file via built-in `node:sqlite`) | the only source of truth |
+| Schedule generator (`src/schedule.js`) | turns the 14 weekly templates into concrete classes for the next 8 days, from Israel wall time; idempotent; runs at start-up and before every schedule read |
 | Assistant (`src/assistant.js`) | answers trainee questions via the Anthropic Messages API with **read-only** tools scoped to the logged-in trainee; medical pre-filter (R-18) runs before the model |
 | Anthropic API (external) | the language model |
 | Console "SMS" | prints the login code locally instead of an SMS (A-30) |
@@ -22,6 +23,7 @@ flowchart LR
   T[Trainee browser] -->|phone| A[API server]
   A -->|code printed| C[Console SMS stub]
   T -->|code -> session cookie| A
+  A -->|ensure next 8 days| G[Schedule generator] --> D
   T -->|book / cancel| A --> R[Rules module] --> B[Booking service] --> D[(SQLite)]
   T -->|question| A --> S[Assistant]
   S -->|medical? -> fixed referral, no model call| T
@@ -35,16 +37,17 @@ flowchart LR
 
 | Table | Fields (use) |
 |---|---|
-| trainees | id; phone **P** (login, contact); first_name **P** (lists, greeting); last_initial **P** (opt-in display); show_name (R-14 opt-in, default 0); created_at |
-| health_declarations | id; trainee_id (unique: one current declaration, replaced on renewal); pregnant **S**; injury **S**; surgery_last_year **S**; blood_pressure **S**; details **S** (short free text so the instructor knows what to watch; max 300 chars); consent_at (proof of notice + consent); submitted_at (R-11 12-month validity) |
-| cards | id; trainee_id; purchased_on (R-09); entries_total = 10 (R-08); created_at |
-| classes | id; starts_at (ISO instant); duration_min; title; instructor; capacity = 12; cancelled (R-17) |
-| bookings | id; class_id; trainee_id; card_id (which card paid, null on waitlist); status: `booked`/`waitlist`/`cancelled_free`/`cancelled_late`/`attended`/`no_show`/`refunded_studio`; created_at; promoted_at (R-16); cancelled_at |
-| login_codes | phone; code_hash (sha256, never the code); expires_at (10 min); attempts (max 5) |
+| trainees | id; phone **P** (login, contact; unique - one phone = one trainee); first_name **P** (lists, greeting); last_initial **P** (opt-in display); show_name (R-14 opt-in, default 0) |
+| health_declarations | id; trainee_id (unique: one current declaration, replaced on renewal); pregnant **S**; injury **S**; surgery_last_year **S**; blood_pressure **S**; consent_at (proof of notice + consent); submitted_at (R-11 12-month validity). No free-text field: the four yes/no answers are what the spec asks; details are talked through with Michal (minimisation) |
+| cards | id; trainee_id; purchased_on (R-09); entries_total = 10 (R-08). Expiry is computed from purchased_on (R-09), not stored |
+| class_templates | id; weekday (0=Sun..5=Fri; 6 rejected, R-10); local_time (HH:MM Israel); duration_min (shown on the schedule); title; instructor |
+| classes | id; template_id; starts_at (ISO instant computed from Israel wall time, so a clock change does not shift a 9:00 class); duration_min; title; instructor; capacity = 12; cancelled (R-17). Unique (template_id, starts_at) so generation is idempotent |
+| bookings | id (also the waitlist order, R-15); class_id; trainee_id; card_id (which card paid, null on waitlist); status: `booked`/`waitlist`/`cancelled_free`/`cancelled_late`/`attended`/`no_show`/`refunded_studio`/`waitlist_left`/`waitlist_cleared`; promoted_at (R-16); cancelled_at. Partial unique index on (class_id, trainee_id) WHERE status IN ('booked','waitlist','attended','no_show') - a cancelled row does not block re-booking, a double click cannot create two |
+| login_codes | phone; code_hash (sha256, never the code); created_at (R-20: 3 per 10 min); expires_at (10 min); attempts (max 5) |
 | sessions | token_hash; role (`trainee`/`admin`); trainee_id; expires_at |
-| assistant_usage | day; trainee_id; count (rate limits) |
+| assistant_usage | hour (YYYY-MM-DDTHH, Israel); trainee_id; count. Per-hour limit = this hour's row; daily cap = sum of today's rows |
 
-Entries used on a card = bookings with that card_id and status in `booked, cancelled_late, attended, no_show`. Remaining = 10 − used. Not stored, so it cannot drift.
+Entries used on a card = bookings with that card_id and status in `booked, cancelled_late, attended, no_show`. Remaining = 10 − used. Not stored, so it cannot drift. **Card chosen at booking** = among the trainee's cards valid at the class start with remaining ≥ 1, the one that expires first (tie: lowest id).
 Dropped on purpose: email, birth date, address, ID number, full last name, chat history (not stored; only counts). Marketing consent is not stored because marketing is not built (A-22).
 
 ## 4. Decision log
@@ -53,26 +56,28 @@ Dropped on purpose: email, birth date, address, ID number, full last name, chat 
 |---|---|---|---|
 | D-1 | Node 24 + Express, plain HTML/JS | Next.js; Python/FastAPI | One small server, no build step, Oz can run `npm start`. Node 24 has `node:sqlite` built in |
 | D-2 | SQLite locally (`DATA_DIR`), Postgres at go-live | Google Sheets; Postgres now | Sheets = last write wins → the double-booking bug. SQLite gives real transactions; one process locally |
-| D-3 | Double booking prevented by `BEGIN IMMEDIATE` transaction around count-and-insert + unique index on active (class_id, trainee_id) | app-level lock; optimistic retry | SQLite takes the write lock at BEGIN IMMEDIATE, so two bookings serialize; the index is a second wall |
+| D-3 | Every booking-state change (book, join waitlist, cancel, promote, studio cancel, admin mark) runs as **one synchronous function** inside `BEGIN IMMEDIATE ... COMMIT`, and does all its checks inside: declaration valid, card choice and remaining entries, capacity, duplicate, time windows, waitlist promotion. No `await` inside a transaction (a code rule, checked in review). Pragmas: `foreign_keys=ON`, `journal_mode=WAL`, `busy_timeout=5000`. The partial unique index is a second wall. A test opens two connections to the same file to prove only one booking wins. At go-live on Postgres: `SELECT ... FOR UPDATE` on the class row | app-level lock; optimistic retry | In one Node process with a synchronous driver, code inside one function cannot interleave; BEGIN IMMEDIATE also protects a second process (e.g. a script) |
 | D-4 | Entry taken at booking (A-10) | deduct at attendance | Late cancel / no-show then cost an entry with no extra step |
 | D-5 | Login: phone + one-time code; admin: password from `.env` | passwords for trainees; magic links | Trainees already identify by phone; no password to forget |
 | D-6 | Assistant model `claude-sonnet-5-5` (env `ANTHROPIC_MODEL`) | Haiku 5.5; Opus 5.5 | The task is conversation + tool choice + a safety refusal, the workhorse tier; Haiku is documented for classification/routing. Volume is tiny, so cost difference is a few shekels |
-| D-7 | Assistant is read-only, tools scoped server-side to the session's trainee id; the model never receives a trainee id it can change | let the model book/cancel | A fooled model cannot touch bookings or read someone else's data (R-19) |
+| D-7 | Assistant is read-only, tools scoped server-side to the session's trainee id; the model never receives a trainee id it can change. Tools: `get_schedule(days)` → per class: id, day, time, title, instructor, booked count, capacity, waitlist count (no names, no flags); `get_my_status()` → her first name, free entries per valid card, card expiry dates, her upcoming bookings / waitlist positions, whether her declaration is valid (yes/no only, never the answers); `get_studio_policy()` → fixed text of prices and rules. **Stateless**: each request carries one question only; the server builds the whole message list, so a client cannot forge assistant or tool turns. Any API error / timeout (15 s) → the fixed fallback message | let the model book/cancel; keep chat history | A fooled model cannot touch bookings or read someone else's data (R-19); no history = nothing to forge and nothing to store |
 | D-8 | Medical questions caught by a deterministic keyword filter **before** the model, plus a prompt rule | prompt only | R-18 is must-never-fail; a filter is checkable by a test; the prompt covers phrasing the filter misses (eval) |
 | D-9 | No API key → assistant returns a fixed "not available, see schedule / ask Michal" message; app works | crash; fake answers | Spec "done when" |
+| D-11 | Classes come from 14 weekly templates; the generator creates the next 8 days at start-up and before each schedule read; Israel wall time → instant via `Intl` time-zone offset | cron job; admin creates classes | No admin UI for classes is in scope; on-read generation needs no scheduler. Cancelled classes stay cancelled (unique key) |
+| D-12 | `node:sqlite` (built into Node 24, marked release-candidate stability) | `better-sqlite3` | No native build on Oz's Windows machine; same synchronous API shape; swap is small if needed |
 | D-10 | No reminders at all in this version | a list endpoint; Twilio / WhatsApp Cloud API | Reminders are in the extended option only (proposal); real sending needs a Meta account and paid templates (A-23) |
 
 ## 5. Providers - 5 questions
 
 | Question | Anthropic API (only external provider) |
 |---|---|
-| Reports | SOC 2 Type II and ISO 27001 published in Anthropic's Trust Center (to re-check before go-live) |
-| Region | Processed in the US by default; no choice needed for this data because **no health data and no phone number are sent** to the model - only first name, card counts, schedule |
+| Reports | SOC 2 Type II and ISO 27001 listed in Anthropic's Trust Center - written from memory, **must be re-checked** before go-live |
+| Region | Processed in the US by default. Our code sends no phone number, no declaration answers and no other trainee's data - only her first name, card counts, schedule and policy. **But** the trainee's own free-text question goes to the model and may contain health words the keyword filter missed; the privacy notice says so, and the prompt tells the model not to ask for health details |
 | Contract | Commercial Terms include a DPA; accepted with the API account (Michal's own account at go-live) |
 | Training | API inputs are not used for training by default; kept for a limited period for abuse monitoring (check current policy at go-live) |
 | Leaving | Nothing is stored at the provider by us; switching model = change one env var |
 
-Local SQLite and console have no provider. At go-live hosting + SMS providers get the same 5 questions (proposal).
+Local SQLite and console have no provider. At go-live the hosting and SMS providers get the same 5 questions (added to the handover checklist).
 
 ## 6. Threat model (10 minutes)
 
@@ -85,16 +90,27 @@ Local SQLite and console have no provider. At go-live hosting + SMS providers ge
 4. `/api/admin/*` - weak password, no session check.
 5. The SQLite file and `.env` on Michal's computer / in git.
 
-**Worst day (ranked):** (1) health declarations of all trainees exposed; (2) anyone can log in as anyone (code guessing) and cancel or see bookings; (3) API key leaked → bill; (4) rules bypassed via direct API calls (13th booking, free late cancel).
+**Worst day (ranked):** (1) health declarations of all trainees exposed; (2) the database file is lost or copied (laptop stolen, folder synced to a cloud drive) - all bookings, cards and declarations; (3) anyone can log in as anyone (code guessing) and cancel or see bookings; (4) API key leaked → bill; (5) rules bypassed via direct API calls (13th booking, free late cancel).
 
-**Fixes (never trust what arrives; check on the server every time):** declarations returned only by admin routes, never selected in trainee queries (test); codes 6 digits, hashed, 10-minute expiry, 5 attempts, 3 requests per phone per 10 min; session cookie HttpOnly + SameSite=Strict, token stored hashed; every rule enforced in the booking service, not the page; trainee id always from the session, never from the request body; assistant tools take no id argument; `.env` and `*.db` in `.gitignore`, secrets scan in CI; admin password compared with `timingSafeEqual`, admin login rate-limited; outputs escaped in the page (`textContent`, never `innerHTML` with data).
+**Fixes (never trust what arrives; check on the server every time):** declarations returned only by admin routes, never selected in trainee queries (test); codes 6 digits, hashed, 10-minute expiry, 5 attempts, 3 requests per phone per 10 min; session cookie HttpOnly + SameSite=Strict, token stored hashed; every rule enforced in the booking service, not the page; trainee id always from the session, never from the request body; assistant tools take no id argument; `.env` and `*.db` in `.gitignore`, secrets scan in CI; the repo is public, so seed data is fake (made-up names, 050-0000xxx numbers); `DATA_DIR` must not be inside a synced folder (checked at start: warn if the path contains OneDrive/Dropbox/Google Drive), and the handover sets a daily backup copy; server binds to `127.0.0.1` locally; the console code stub refuses to start when `NODE_ENV=production`; admin password: SHA-256 of both sides compared with `timingSafeEqual` (equal lengths), 5 wrong tries per 15 min then lockout; phone codes: after 3 locked-out codes in a day, the phone is locked for the day; outputs escaped in the page (`textContent`, never `innerHTML` with data).
 
 ## 7. Limits and cost
 
 - Per trainee: 20 assistant messages per hour (`assistant_usage`).
 - Per minute against the model: max 30 calls/minute for the whole app.
 - Daily cap: `ASSISTANT_DAILY_CAP` (default 300 calls/day ≈ a few dollars at most); over the cap → the fixed fallback message.
-- Max 4 tool rounds per question; max_tokens 600.
+- Max 4 tool rounds per question; max_tokens 600; 15-second timeout.
+
+## 9. Rules → where they are enforced
+| Rules | Component |
+|---|---|
+| R-01..R-07, R-09, R-11, R-15..R-17, R-21 | rules module (pure checks) called inside the booking service transaction |
+| R-08 | schema default + card creation |
+| R-10 | schedule generator + template check |
+| R-12, R-13 | admin routes only; trainee queries never select the declaration answers |
+| R-14 | schedule API |
+| R-18, R-19 | assistant (filter, server-bound tools) |
+| R-20 | auth routes |
 
 ## 8. Deployment shape (answered now, built locally only)
 
