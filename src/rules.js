@@ -1,7 +1,7 @@
 'use strict';
 // Pure business-rule checks (qa/business-rules.md). No database, no clock:
 // every function gets `now` and the facts it needs. Times are ms instants.
-const { fromIsrael } = require('./time');
+const { fromIsrael, israelDate } = require('./time');
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -16,10 +16,15 @@ const MSG = {
   started: 'השיעור כבר התחיל.',
   tooEarly: (opensAt) => `אפשר להירשם עד 7 ימים לפני השיעור. ההרשמה לשיעור הזה תיפתח ב-${opensAt}.`,
   full: 'השיעור מלא. אפשר להצטרף לרשימת ההמתנה.',
-  noEntries: 'אין לך כניסות פנויות בכרטיסייה בתוקף לשיעור הזה. פני למיכל לחידוש.',
+  noEntries: 'אין לך כניסות פנויות בכרטיסייה. פני למיכל לחידוש.',                       // R-07
+  cardExpired: (until) => `הכרטיסייה בתוקף עד ${until}. השיעור אחרי התאריך הזה.`,        // R-09
+  confirmLate: 'ביטול פחות מ-4 שעות לפני השיעור מוריד כניסה. לבטל בכל זאת?',              // R-05
+  freeCancel: 'ביטלת בחינם. הכניסה חזרה לכרטיסייה.',                                      // R-04
+  promotedCancel: 'עברת מרשימת ההמתנה, ולכן הביטול בחינם.',                               // R-16
   noDeclaration: 'לפני ההרשמה הראשונה צריך למלא הצהרת בריאות.',
   already: 'את כבר רשומה לשיעור הזה.',
-  cancelled: 'השיעור בוטל על ידי הסטודיו.',
+  cancelled: 'השיעור בוטל על ידי הסטודיו.',                                               // R-17 (booking a cancelled class)
+  studioCancelled: 'השיעור בוטל על ידי הסטודיו. הכניסה חזרה לכרטיסייה.',                  // R-17
 };
 
 // R-03: nothing changes at or after start.
@@ -59,13 +64,15 @@ function chooseCard(cards, startsAt) {
   return usable[0] || null;
 }
 
-// R-11 / A-29: declaration valid for 12 months from submission (same instant + 12 months).
+// R-11 / A-29: same convention as R-09 - valid through the end of the Israel calendar day
+// 12 months after submission (29 Feb -> 28 Feb next year).
+function declarationValidUntil(submittedAt) {
+  const { y, m, d } = addMonths(israelDate(Date.parse(submittedAt)), DECLARATION_MONTHS);
+  return fromIsrael(y, m, d + 1, 0, 0);
+}
 function declarationValid(submittedAt, now) {
   if (!submittedAt) return false;
-  const s = new Date(submittedAt);
-  const until = new Date(s);
-  until.setUTCMonth(until.getUTCMonth() + DECLARATION_MONTHS);
-  return now < until.getTime();
+  return now < declarationValidUntil(submittedAt);
 }
 
 // R-01: can one more trainee be booked?
@@ -74,5 +81,5 @@ function hasSpace(bookedCount, capacity = CAPACITY) { return bookedCount < capac
 module.exports = {
   CAPACITY, BOOKING_WINDOW, FREE_CANCEL, CARD_ENTRIES, HOUR, DAY, MSG,
   beforeStart, withinBookingWindow, cancelKind, addMonths, cardExpiresAt, cardValidFor,
-  chooseCard, declarationValid, hasSpace,
+  chooseCard, declarationValid, declarationValidUntil, hasSpace,
 };
