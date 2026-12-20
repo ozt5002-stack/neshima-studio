@@ -125,7 +125,7 @@ test('R-06/R-21: no-show keeps the entry used; undo returns to booked', () => {
   assert.strictEqual(db.prepare('SELECT status FROM bookings WHERE id = ?').get(bid).status, 'booked');
 });
 
-test('R-17: studio cancel returns every entry and clears the waitlist; the class is not recreated', () => {
+test('R-17: studio cancel returns every entry and clears the waitlist; the class stays cancelled', () => {
   const { db, cls, ids } = setup();
   fill(db, cls, ids, 12);
   B.joinWaitlist(db, cls, ids[12], NOW);
@@ -138,4 +138,43 @@ test('R-09 through the service: entries left but card expired on the class day -
   const { db, cls, ids } = setup();
   db.prepare("UPDATE cards SET purchased_on = '2026-09-01' WHERE trainee_id = ?").run(ids[0]); // until 1 Jan 2027
   assert.throws(() => B.book(db, cls, ids[0], NOW), (e) => e.code === 'card_expired' && /בתוקף עד/.test(e.message));
+});
+
+test('R-15: promotion skips a trainee with 0 entries and one whose card expired', () => {
+  const { db, cls, ids } = setup();
+  fill(db, cls, ids, 12);
+  for (const i of [12, 13, 14]) B.joinWaitlist(db, cls, ids[i], NOW);
+  // ids[12]: all 10 entries used elsewhere (attended rows). ids[13]: card expired.
+  for (let k = 0; k < 10; k++) {
+    const c = Number(db.prepare("INSERT INTO classes (template_id, starts_at, duration_min, title, instructor) VALUES (2, ?, 55, 'p', 'y')").run(new Date(NOW - (k + 1) * 24 * HOUR).toISOString()).lastInsertRowid);
+    db.prepare("INSERT INTO bookings (class_id, trainee_id, card_id, status) VALUES (?, ?, (SELECT id FROM cards WHERE trainee_id = ?), 'attended')").run(c, ids[12], ids[12]);
+  }
+  db.prepare("UPDATE cards SET purchased_on = '2026-01-01' WHERE trainee_id = ?").run(ids[13]);
+  const r = B.cancel(db, cls, ids[0], {}, NOW);
+  assert.strictEqual(r.promotedTraineeId, ids[14]);
+});
+
+test('R-07/R-09: a card valid until the class day can be used; one day less cannot', () => {
+  const { db, cls, ids } = setup();
+  // START is 2027-01-13; valid 4 months from purchase -> bought 2026-09-13 is valid through 2027-01-13.
+  db.prepare("UPDATE cards SET purchased_on = '2026-09-13' WHERE trainee_id = ?").run(ids[0]);
+  assert.doesNotThrow(() => B.book(db, cls, ids[0], NOW));
+  db.prepare("UPDATE cards SET purchased_on = '2026-09-12' WHERE trainee_id = ?").run(ids[1]);
+  assert.throws(() => B.book(db, cls, ids[1], NOW), B.RuleError);
+});
+
+test('Q-4: a late cancel plus a promotion uses two entries for one spot', () => {
+  const { db, cls, ids } = setup();
+  fill(db, cls, ids, 12);
+  B.joinWaitlist(db, cls, ids[12], NOW);
+  B.cancel(db, cls, ids[0], { confirmLate: true }, START - 2 * HOUR);
+  assert.strictEqual(entriesLeft(db, ids[0], NOW), 9, 'late cancel keeps the entry used');
+  assert.strictEqual(entriesLeft(db, ids[12], NOW), 9, 'promoted trainee pays one');
+});
+
+test('a spot marked attended before start still counts toward 12', () => {
+  const { db, cls, ids } = setup();
+  fill(db, cls, ids, 12);
+  db.prepare("UPDATE bookings SET status = 'attended' WHERE trainee_id = ?").run(ids[0]);
+  assert.throws(() => B.book(db, cls, ids[12], NOW), B.RuleError);
 });

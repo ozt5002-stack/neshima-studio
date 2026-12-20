@@ -22,7 +22,7 @@ function declarationOk(db, traineeId, now) {
 }
 
 function bookedCount(db, classId) {
-  return db.prepare("SELECT COUNT(*) n FROM bookings WHERE class_id = ? AND status = 'booked'").get(classId).n;
+  return db.prepare("SELECT COUNT(*) n FROM bookings WHERE class_id = ? AND status IN ('booked','attended','no_show')").get(classId).n; // every row that holds a spot
 }
 
 function activeRow(db, classId, traineeId) {

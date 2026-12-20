@@ -38,3 +38,25 @@ test('HTTP: bad class id -> 400 in Hebrew, not 500', async () => {
     assert.match(r.body.error, /[א-ת]/);
   } finally { app.close(); }
 });
+
+test('HTTP: late cancel needs confirmLate === true (string does not count); preview says late; waitlist route', async () => {
+  const app = await startApp([bookings.mount]);
+  try {
+    ensureClasses(app.db);
+    const soon = app.db.prepare('SELECT id FROM classes WHERE starts_at > ? AND starts_at < ? ORDER BY starts_at LIMIT 1')
+      .get(new Date(Date.now() + 10 * 60000).toISOString(), new Date(Date.now() + 4 * 3600000 - 60000).toISOString());
+    const cls = soon ? soon.id : Number(app.db.prepare("INSERT INTO classes (template_id, starts_at, duration_min, title, instructor) VALUES (1, ?, 55, 'x', 'y')").run(new Date(Date.now() + 2 * 3600000).toISOString()).lastInsertRowid);
+    const dana = await app.loginTrainee('0500000001');
+    assert.strictEqual((await dana('POST', `/api/classes/${cls}/book`)).status, 200);
+    assert.strictEqual((await dana('GET', `/api/classes/${cls}/cancel-preview`)).body.kind, 'late');
+    assert.strictEqual((await dana('POST', `/api/classes/${cls}/cancel`, { confirmLate: 'true' })).status, 400);
+    const ok = await dana('POST', `/api/classes/${cls}/cancel`, { confirmLate: true });
+    assert.strictEqual(ok.status, 200);
+    assert.match(ok.body.message, /לא חוזרת/);
+    // waitlist route: refused while there is space
+    const yael = await app.loginTrainee('0500000004');
+    const w = await yael('POST', `/api/classes/${cls}/waitlist`);
+    assert.strictEqual(w.status, 400);
+    assert.match(w.body.error, /יש מקום/);
+  } finally { app.close(); }
+});
