@@ -1,0 +1,49 @@
+# Pipeline status - Neshima Studio (booking + assistant)
+
+Profile: **exam** (AIDO mock exam, 4 hours, no live owner - owner answers in `docs/assumptions.md`)
+Started: 2026-12-20   Repo: https://github.com/ozt5002-stack/neshima-studio   Live URL: not deployed (local only, see stage 9)
+File-name mapping: none; the exam names no files.
+
+Read this first when resuming. Update it every time a gate passes, with the evidence.
+
+| # | Stage | Status | Output | Gate evidence (command, PR, link) | Date |
+|---|---|---|---|---|---|
+| 0 | Setup | done | repo, protection, issues #1-#4 | see "Stage 0 evidence" below | 2026-12-20 |
+| 1 | Business diagnosis | in review | docs/01-diagnosis.md | | |
+| 2 | Value & proposal | in review | docs/02-proposal.md | Stop 0: | |
+| 3 | Spec | todo | docs/03-spec.md | Stop 1: chosen approach = | |
+| 4 | Architecture | todo | docs/04-architecture.md | | |
+| 5 | Plan & tickets | todo | docs/05-plan.md, issues #.. | | |
+| 6 | Build | todo | PRs #.. | tickets done: 0 / N | |
+| 7 | Security & privacy | todo | docs/security-audit.md | | |
+| 8 | QA | todo | qa/report.md | | |
+| 9 | Deploy | todo (local only) | docs/runbook.md | | |
+| 10 | Handover | todo | docs/10-handover.md | | |
+| - | Final audit | todo | docs/final-audit.md | Stop 2: | |
+
+## Stage 0 evidence
+- Right folder: `git rev-parse --show-toplevel` → `Desktop/neshima-studio`.
+- Auto-commit hook: `*neshima-studio*` added to the Stop hook's `case` exclusion in `~/.claude/settings.json` (Oz approved).
+- Repo: public (Oz chose), `gh repo set-default --view` → `ozt5002-stack/neshima-studio`.
+- Protection: `gh api repos/ozt5002-stack/neshima-studio/branches/main/protection` → PR required, enforce_admins true, force push false. Required CI check is added once the CI workflow exists (ticket T-01).
+- Issues: #1 diagnosis+proposal, #2 spec, #3 architecture, #4 plan.
+- Board: GitHub Projects board **not created** - needs `gh auth refresh -s project`, which Oz must run in a terminal; in a 4-hour exam this was cut. Substitute: issue labels (`ready`, `doing`, `review`) and the ticket table in `docs/05-plan.md`.
+- Budget: evals ≈ 20 cases × 2 runs × $0.015 ≈ $0.60 per run, ~3 runs ≈ $2 (≈ 7 ₪). Running cost in the proposal. Told to Oz.
+- Tools: `security-privacy`, `qa-debug` installed. gstack `/review` and `/qa` listed; independent review is done by a separate reviewer agent, browser check by the built-in browser.
+
+## Open decisions and questions for Oz
+- Stop 0: price and scope.
+- Stop 1: approach.
+
+## Exam time plan (4 hours, exam profile)
+| Block | Planned | Actual |
+|---|---|---|
+| 0 Setup | 10 min | |
+| 1-2 Diagnosis + proposal | 25 min | |
+| 3-5 Spec, architecture, plan | 45 min | |
+| 6 Build | 1 h 45 | |
+| 7-8 Security + QA | 35 min | |
+| 9-10 + final audit | 20 min | |
+
+## Notes for the next session
+- The 72-hour exam time box in rules.md was scaled to 4 hours, same proportions, cut scope not quality.
