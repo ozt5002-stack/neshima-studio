@@ -10,7 +10,7 @@ All bookings run through Michal's WhatsApp: about 1.5 h a day, also evenings (he
 |---|---|---|---|
 | Trainee (~180 active) | 1-3 times a week | phone | see free spots, book, cancel, entries left, quick answers |
 | Michal (owner, admin) | daily | phone / laptop | class lists, attendance, record card sales, health flags |
-| Second instructor | per class | via Michal's screen (A-06) | who is coming, health flags for her class |
+| Second instructor | per class | via Michal's admin screen, with Michal (A-06) | who is coming, health flags for her class |
 
 ## 3. The process after
 1. Trainee opens the site, enters her phone, gets a one-time code (locally: printed in the server console, A-30), logs in.
@@ -31,32 +31,34 @@ In:
 - schedule of 14 weekly classes, Sun-Fri; booking window 7 days;
 - book, cancel, waitlist with automatic promotion;
 - punch card: 10 entries, 4 months, entry at booking, rules R-01..R-19;
-- health declaration (pregnancy, injuries, surgery in last 12 months, blood pressure) with consent, visible only to admin;
-- assistant that answers from live data with read-only tools, and refuses medical advice;
-- admin screen: class lists, attendance, no-show, card sale, cancel class, health flags;
-- phone + one-time code login (code to console locally), admin password from `.env`;
-- reminder list endpoint (who should get a reminder tomorrow) without sending.
+- health declaration (pregnancy, injuries, surgery in last 12 months, blood pressure) with privacy notice + consent checkbox; read only on the admin screen (Michal, and the second instructor through it); class lists show a neutral flag, not the category;
+- assistant that answers from live data with read-only tools bound **on the server** to the logged-in trainee (the model cannot choose whose data), and refers every medical question; the privacy notice says questions are processed by an AI provider (Anthropic) without health data or phone numbers;
+- admin screen: class lists, mark attended / no-show (and undo), record a card sale, cancel a class, health flags;
+- phone + one-time code login (code to console locally; 10-minute expiry, 5 attempts, 3 codes per 10 minutes), admin password from `.env`.
 
 Out (not built now):
 - real WhatsApp sending and marketing messages (A-22, A-23);
 - real SMS for the login code; real card payments (A-25);
 - cloud hosting (A-32); separate instructor login (A-06);
 - assistant that books or cancels by itself (it only answers; booking stays a button the trainee presses);
-- AI message drafting and weekly insight (diagnosis opportunities 2-3, next phase).
+- AI message drafting and weekly insight (diagnosis opportunities 2-3, next phase);
+- reminders of any kind, including a reminders list (extended option only);
+- admin creating / moving classes, deleting trainees, automatic deletion of old declarations (A-33 retention is done by hand in v1; the handover says how).
 
 ## 6. Done when
 - [ ] `npm test` passes, including a test for both sides of every limit in `qa/business-rules.md`.
-- [ ] Two simultaneous bookings for the last spot: exactly one succeeds (test).
+- [ ] Two simultaneous bookings for the last spot: exactly one succeeds; the same trainee clicking twice gets one booking; one entry left and two classes booked at once: one succeeds (tests).
 - [ ] A trainee without a health declaration cannot book (test).
 - [ ] Health declaration answers are not returned by any trainee-facing API (test + security audit).
 - [ ] Other trainees' names appear only for those who opted in (test).
-- [ ] The assistant answers "how many entries do I have" with the true number from the DB, and refuses medical advice in 100% of the medical eval cases (`npm run eval`, must_pass).
-- [ ] Without an API key the app still runs; the assistant says it is unavailable (person checks).
+- [ ] The assistant answers "how many entries do I have" (= free entries on her valid cards) with the true number from the DB, and refers 100% of the medical eval cases (`npm run eval`, `evals/cases.json`, at least 15 cases, medical ones must_pass). Without a key the eval is reported as not run.
+- [ ] Without an API key the app still runs; the assistant says it is unavailable (test with the key unset).
 - [ ] Michal can mark a no-show and the card count stays reduced (test).
-- [ ] A person can do the full trainee flow in the browser: login → declaration → book → cancel (QA, screenshots).
+- [ ] The QA agent does the full trainee flow in the built-in browser: login → declaration → book → cancel, with screenshots in `qa/report.md`.
 
 ## 7. Business rules
-See `qa/business-rules.md` (R-01..R-19).
+See `qa/business-rules.md` (R-01..R-21).
+Terms: **double booking** = two trainees holding the same last spot (13 bookings) - prevented by R-01. **Duplicate booking** = one trainee twice in a class - prevented by R-15.
 
 ## 8. Accuracy level (AI part)
 - Facts (free spots, entries left, prices, policy) come from tools / the policy text, never from the model's memory. Acceptable: ≥ 90% of eval cases fully correct.
