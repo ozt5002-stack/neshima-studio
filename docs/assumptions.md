@@ -33,7 +33,7 @@ Michal is not available. Every answer she would give is written here as
 | A-26 | Waitlist promotion skips anyone with no valid card, no free entry or no valid health declaration and moves to the next | The entry-at-booking rule must hold | - |
 | A-27 | When the studio cancels a class, every booking is refunded its entry and the waitlist is cleared | The trainee did nothing wrong | - |
 | A-28 | The waitlist follows the same 7-day window; booking and waitlist close at the class start time | One rule for both is easier to explain | - |
-| A-29 | A health declaration is valid for 12 months; after that she is asked to fill it again before the next booking | Health changes; 12 months matches "surgery in the last year" | Change the period |
+| A-29 | A health declaration is valid for 12 months; after that she is asked to fill it again before the next booking. Edge (PR #22): valid through the end of the same Israel calendar day 12 months later, the same convention as R-09 (29 Feb → 28 Feb) | Health changes; 12 months matches "surgery in the last year" | Change the period |
 
 ## Places where we do NOT do what Michal asked (and why)
 
