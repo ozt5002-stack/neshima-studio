@@ -88,7 +88,8 @@ test('add trainee (phone checked, no duplicates) and record a card sale', async 
     assert.strictEqual((await michal('POST', `/api/admin/trainees/${ok.body.id}/cards`, {})).status, 200);
     assert.strictEqual(entriesLeft(app.db, ok.body.id), 10);
     for (const bad of ['bad', '2026-13-45', '2027-02-30']) assert.strictEqual((await michal('POST', `/api/admin/trainees/${ok.body.id}/cards`, { purchasedOn: bad })).status, 400, bad);
-    assert.strictEqual((await michal('POST', `/api/admin/trainees/${ok.body.id}/cards`, { purchasedOn: '2027-02-28' })).status, 200);
+    assert.strictEqual((await michal('POST', `/api/admin/trainees/${ok.body.id}/cards`, { purchasedOn: '2024-02-29' })).status, 200, 'real leap day in the past');
+    assert.strictEqual((await michal('POST', `/api/admin/trainees/${ok.body.id}/cards`, { purchasedOn: '2099-01-01' })).status, 400, 'future date (S-12)');
   } finally { app.close(); }
 });
 

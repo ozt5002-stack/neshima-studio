@@ -11,7 +11,7 @@ function scheduleFor(db, traineeId, now = Date.now()) {
     WHERE b.class_id = ? AND b.status = 'booked' AND t.show_name = 1 ORDER BY b.id`);
   const counts = db.prepare(`SELECT
       SUM(status = 'booked') AS booked, SUM(status = 'waitlist') AS waitlist FROM bookings WHERE class_id = ?`);
-  const mine = db.prepare("SELECT status, promoted_at FROM bookings WHERE class_id = ? AND trainee_id = ? AND status IN ('booked','waitlist')");
+  const mine = db.prepare("SELECT status, promoted_at FROM bookings WHERE class_id = ? AND trainee_id = ? AND status IN ('booked','waitlist','refunded_studio')");
   return classes
     .filter((c) => R.withinBookingWindow(now, Date.parse(c.starts_at)))
     .map((c) => {

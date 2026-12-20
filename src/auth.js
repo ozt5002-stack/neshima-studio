@@ -24,8 +24,25 @@ function normalizePhone(raw) {
 }
 
 // Creates a code and hands it to `send` (console locally). Returns nothing about the code.
+// Global limits (audit S-01, S-04): in memory, local single server.
+const globalRequests = [];
+const globalFails = [];
+const GLOBAL_REQUESTS_PER_MIN = 60;
+const GLOBAL_FAILS_PER_10MIN = 30;
+function trim(list, since) { while (list.length && list[0] <= since) list.shift(); }
+
+// Deletes expired login codes and sessions (audit S-03). Run at start and on each code request.
+function purgeExpired(db, now = Date.now()) {
+  db.prepare('DELETE FROM login_codes WHERE expires_at <= ?').run(iso(now));
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(iso(now));
+}
+
 function requestCode(db, rawPhone, send, now = Date.now()) {
   const phone = normalizePhone(rawPhone);
+  trim(globalRequests, now - 60000);
+  if (globalRequests.length >= GLOBAL_REQUESTS_PER_MIN) throw new AuthError('המערכת עמוסה. נסי שוב בעוד דקה.', 429);
+  globalRequests.push(now);
+  purgeExpired(db, now);
   const trainee = db.prepare('SELECT id FROM trainees WHERE phone = ?').get(phone);
   const recent = db.prepare('SELECT COUNT(*) n FROM login_codes WHERE phone = ? AND created_at > ?').get(phone, iso(now - CODE_TTL)).n;
   if (recent >= MAX_CODES) throw new AuthError('ביקשת יותר מדי קודים. נסי שוב בעוד כמה דקות.', 429);
@@ -49,12 +66,14 @@ const BAD_CODE = 'הקוד פג או שגוי. אפשר לבקש קוד חדש.'
 
 function verifyCode(db, rawPhone, code, now = Date.now()) {
   const phone = normalizePhone(rawPhone);
+  trim(globalFails, now - CODE_TTL);
+  if (globalFails.length >= GLOBAL_FAILS_PER_10MIN) throw new AuthError('יותר מדי ניסיונות כניסה כרגע. נסי שוב בעוד כמה דקות.', 429);
   const row = db.prepare('SELECT * FROM login_codes WHERE phone = ? ORDER BY id DESC LIMIT 1').get(phone);
   if (!row || Date.parse(row.expires_at) <= now || row.attempts >= MAX_ATTEMPTS) throw new AuthError(BAD_CODE, 401);
   db.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?').run(row.id);
   const a = Buffer.from(sha(phone + ':' + String(code || '').trim()));
   const b = Buffer.from(row.code_hash);
-  if (!crypto.timingSafeEqual(a, b)) throw new AuthError(BAD_CODE, 401);
+  if (!crypto.timingSafeEqual(a, b)) { globalFails.push(now); throw new AuthError(BAD_CODE, 401); }
   db.prepare('DELETE FROM login_codes WHERE phone = ?').run(phone);
   const trainee = db.prepare('SELECT id FROM trainees WHERE phone = ?').get(phone);
   if (!trainee) throw new AuthError(BAD_CODE, 401);
@@ -87,6 +106,6 @@ function sessionFor(db, token, now = Date.now()) {
 
 function logout(db, token) { if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha(token)); }
 
-function resetAdminFails() { adminFails.length = 0; adminLockedUntil = 0; }
+function resetAdminFails() { adminFails.length = 0; adminLockedUntil = 0; globalRequests.length = 0; globalFails.length = 0; }
 
-module.exports = { resetAdminFails, AuthError, requestCode, verifyCode, adminLogin, sessionFor, logout, normalizePhone, sha, CODE_TTL, MAX_ATTEMPTS };
+module.exports = { purgeExpired, resetAdminFails, AuthError, requestCode, verifyCode, adminLogin, sessionFor, logout, normalizePhone, sha, CODE_TTL, MAX_ATTEMPTS };

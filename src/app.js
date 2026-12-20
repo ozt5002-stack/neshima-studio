@@ -40,7 +40,13 @@ function createApp(deps = {}) {
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store'); // personal and health data
-    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    // Audit S-08: only our own host names (blocks DNS rebinding), and state changes only as JSON (blocks form posts).
+    const host = String(req.headers.host || '').replace(/:\d+$/, '');
+    if (!['127.0.0.1', 'localhost', '[::1]'].includes(host)) return res.status(421).json({ error: 'כתובת לא מוכרת.' });
+    if (req.path.startsWith('/api/') && req.method !== 'GET' && !req.is('application/json')) return res.status(415).json({ error: 'בקשה לא תקינה.' });
     next();
   });
   app.get('/health', (req, res) => res.json({ ok: true }));

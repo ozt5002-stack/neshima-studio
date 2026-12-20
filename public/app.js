@@ -51,7 +51,8 @@ async function loadSchedule() {
     if (c.names.length) info.appendChild(el('div', 'רשומות: ' + c.names.join(', '), 'muted'));
     row.appendChild(info);
     const act = el('div');
-    if (c.cancelled) act.appendChild(el('span', 'בוטל', 'muted'));
+    if (c.cancelled && c.myStatus === 'refunded_studio') act.appendChild(el('span', 'השיעור בוטל על ידי הסטודיו. הכניסה חזרה לכרטיסייה.', 'flag'));
+    else if (c.cancelled) act.appendChild(el('span', 'בוטל', 'muted'));
     else if (c.myStatus === 'booked') { act.appendChild(el('span', 'את רשומה ✓ ')); act.appendChild(button('ביטול', () => cancel(c.id), true)); }
     else if (c.myStatus === 'waitlist') { act.appendChild(el('span', 'בהמתנה ')); act.appendChild(button('יציאה מההמתנה', () => cancel(c.id), true)); }
     else if (c.booked >= c.capacity) act.appendChild(button('לרשימת ההמתנה', () => post(`/api/classes/${c.id}/waitlist`)));
