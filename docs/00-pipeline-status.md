@@ -19,7 +19,7 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 | 8 | QA | done with gaps | qa/report.md, qa/eval-logs/ | both sides of R-01..R-21 tested (91 tests); evals 25/25; browser check; UX U-03/U-06 and real phone = GAP | 2026-12-20 |
 | 9 | Deploy | local only (by the brief) | docs/runbook.md | not deployed - reasons and go-live list in the runbook | 2026-12-20 |
 | 10 | Handover | done | docs/10-handover.md (Hebrew) | weekly status format, response times, retainer scope, monthly value report, Michal's acceptance checks | 2026-12-20 |
-| - | Final audit | done | docs/final-audit.md | Stop 2: waiting for Oz | 2026-12-20 |
+| - | Final audit | done | docs/final-audit.md | Stop 2: Oz approved "כן, זה מה שסיכמנו" after the result and the gap list | 2026-12-20 |
 
 ## Stage 0 evidence
 - Right folder: `git rev-parse --show-toplevel` → `Desktop/neshima-studio`.
@@ -33,7 +33,7 @@ Read this first when resuming. Update it every time a gate passes, with the evid
 
 ## Open decisions and questions for Oz
 - Anthropic API key: Oz put it in `.env` himself (checked by length and prefix only). Evals ran 4 times.
-- Stop 2: Oz to confirm the result does what was agreed.
+- Stop 2: approved by Oz.
 
 ## Exam time plan (4 hours, exam profile)
 | Block | Planned | Actual |
