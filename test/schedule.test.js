@@ -24,6 +24,19 @@ test('8 days of a full week = 14 classes + the repeated weekday ones, none on Sa
   for (const r of rows) assert.notStrictEqual(israelWeekday(Date.parse(r.starts_at)), 6);
 });
 
+test('R-10: a Saturday template cannot exist, so the generator can never create a Saturday class', () => {
+  const db = db0();
+  assert.throws(() => db.prepare("INSERT INTO class_templates (weekday, local_time, duration_min, title, instructor) VALUES (6, '09:00', 55, 'x', 'y')").run(), /CHECK/);
+});
+
+test('independent UTC check: Sunday 08:30 Israel is 06:30 UTC in winter and 05:30 UTC in summer', () => {
+  const winter = db0(); ensureClasses(winter, Date.UTC(2027, 0, 9, 23, 0)); // Sun 10 Jan 2027 01:00 Israel
+  const summer = db0(); ensureClasses(summer, Date.UTC(2027, 5, 5, 22, 0)); // Sun 6 Jun 2027 01:00 Israel
+  const q = "SELECT starts_at FROM classes WHERE template_id = 1 ORDER BY starts_at LIMIT 1";
+  assert.strictEqual(winter.prepare(q).get().starts_at, '2027-01-10T06:30:00.000Z');
+  assert.strictEqual(summer.prepare(q).get().starts_at, '2027-06-06T05:30:00.000Z');
+});
+
 test('a 08:30 class stays 08:30 Israel time across both clock changes', () => {
   // Israel DST 2027: starts Fri 26 Mar, ends Sun 31 Oct.
   for (const [y, m, d] of [[2027, 3, 21], [2027, 10, 26]]) {

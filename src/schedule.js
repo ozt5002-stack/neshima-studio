@@ -9,8 +9,9 @@ const DAYS_AHEAD = 8;
 function ensureClasses(db, now = Date.now()) {
   return tx(db, () => {
     const templates = db.prepare('SELECT * FROM class_templates').all();
-    const insert = db.prepare(`INSERT OR IGNORE INTO classes
-      (template_id, starts_at, duration_min, title, instructor) VALUES (?, ?, ?, ?, ?)`);
+    const insert = db.prepare(`INSERT INTO classes
+      (template_id, starts_at, duration_min, title, instructor) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT (template_id, starts_at) DO NOTHING`);
     const today = israelParts(now);
     let created = 0;
     for (let i = 0; i < DAYS_AHEAD; i++) {
