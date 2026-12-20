@@ -1,0 +1,15 @@
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f6f3ef;color:#2b2b2b}
+header{background:#5b7f6e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+main{max-width:760px;margin:0 auto;padding:16px}
+section{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1{font-size:1.3rem;margin:0} h2{font-size:1.1rem;margin-top:0}
+button{background:#5b7f6e;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:1rem;cursor:pointer}
+button.secondary{background:#e8e2da;color:#2b2b2b} button:disabled{opacity:.5;cursor:default}
+input{font-size:1rem;padding:8px;border:1px solid #ccc;border-radius:8px}
+.class{border-top:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:#777;font-size:.9rem} .msg{padding:10px;border-radius:8px;margin:8px 0}
+.ok{background:#e3f1e8} .err{background:#fbe4e4} .hidden{display:none}
+.chat{border:1px solid #eee;border-radius:8px;padding:8px;max-height:280px;overflow:auto;margin-bottom:8px}
+.me{text-align:left;color:#5b7f6e} .bot{white-space:pre-wrap}
+.notice{font-size:.85rem;background:#f3efe8;padding:8px;border-radius:8px}
+label{display:block;margin:6px 0} .wide{width:70%} fieldset{border:0;padding:0;margin:0 0 8px} legend{margin:8px 0 4px} .flag{color:#b45309;font-weight:bold}

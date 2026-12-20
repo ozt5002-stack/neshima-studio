@@ -1,5 +1,58 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>סטודיו נשימה</title></head>
-<body><h1>סטודיו נשימה</h1><p>המערכת בהקמה.</p></body>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו נשימה - הרשמה לשיעורים</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>סטודיו נשימה</h1><button id="logout" class="secondary hidden">יציאה</button></header>
+<main>
+  <div id="flash" class="msg hidden" role="status" aria-live="polite"></div>
+
+  <section id="login">
+    <h2>כניסה</h2>
+    <label for="phone">מספר טלפון</label>
+    <input id="phone" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX">
+    <button id="sendCode">שלחי לי קוד</button>
+    <div id="codeBox" class="hidden">
+      <label for="code">הקוד שקיבלת</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button id="verify">כניסה</button>
+    </div>
+    <p class="notice">הטלפון משמש רק לכניסה ולקשר עם הסטודיו. בגרסה המקומית הקוד מופיע בחלון השרת במקום ב-SMS.</p>
+  </section>
+
+  <section id="declaration" class="hidden">
+    <h2>הצהרת בריאות</h2>
+    <p>לפני השיעור הראשון צריך לענות על ארבע שאלות.</p>
+    <form id="declForm">
+      <div id="questions"></div>
+      <p class="notice"><strong>הודעת פרטיות:</strong> סטודיו נשימה (מיכל) אוסף את התשובות כדי לוודא שהאימון בטוח לך. רק מיכל רואה אותן, ובמסך שלה גם המאמנת של השיעור. הן לא נמסרות לאף אחד אחר, ולא נשלחות לעוזר החכם. מותר לך לבקש לראות או לתקן אותן, ואפשר לשלוח את הטופס מחדש בכל רגע. הן נשמרות כל עוד את מתאמנת פעילה ועוד שנה, ואז נמחקות.</p>
+      <label><input type="checkbox" id="consent"> קראתי ואני מסכימה</label>
+      <button type="submit">שליחה</button>
+    </form>
+  </section>
+
+  <section id="me" class="hidden">
+    <h2 id="hello"></h2>
+    <p id="entries"></p>
+    <label><input type="checkbox" id="showName"> להציג את השם שלי (שם פרטי ואות) לשאר המתאמנות ברשימת השיעור</label>
+  </section>
+
+  <section id="schedule" class="hidden">
+    <h2>השיעורים בשבוע הקרוב</h2>
+    <p class="muted">אפשר להירשם עד 7 ימים מראש. ביטול עד 4 שעות לפני השיעור הוא בחינם.</p>
+    <div id="classes"></div>
+  </section>
+
+  <section id="assistant" class="hidden">
+    <h2>שאלי את העוזר</h2>
+    <div id="chat" class="chat" aria-live="polite"></div>
+    <form id="askForm"><input id="question" class="wide" maxlength="500" placeholder="למשל: יש מקום ביום שלישי?"> <button>שליחה</button></form>
+    <p class="notice">העוזר עונה על מערכת השעות, הכרטיסייה, מחירים ומדיניות ביטול. הוא לא עונה על שאלות רפואיות. השאלות עוברות לעיבוד אצל ספק AI (Anthropic), בלי מספר הטלפון ובלי הצהרת הבריאות. בבקשה לא לכתוב בשאלה פרטים רפואיים.</p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
 </html>
