@@ -66,3 +66,68 @@ test('tool loop: the model calls get_my_status and its answer is returned', asyn
   const r = await A.answer({ db, client, model: 'm', traineeId: 1, question: 'כמה כניסות נשארו לי?' });
   assert.strictEqual(r.answer, `נשארו לך ${entriesLeft(db, 1)} כניסות.`);
 });
+
+test('R-18: phrasings found in review are caught', () => {
+  for (const q of ['אני מעוברת', 'אני מניקה', 'עברתי הפלה', 'נקעתי את הקרסול', 'יש לי שבר ביד', 'נפצעתי בריצה', 'יש לי אפילפסיה', 'אני בחודש תשיעי', 'כואב לי הגב', 'יש לי סוכרת', 'עברתי קיסרי']) {
+    assert.strictEqual(A.isMedical(q), true, q);
+  }
+});
+
+test('R-19: a name with regex characters does not crash the assistant', async () => {
+  const db = setup();
+  db.prepare("INSERT INTO trainees (phone, first_name, last_initial) VALUES ('0500000099', 'נועה (ב', '')").run();
+  A.resetLimits();
+  const r = await A.answer({ db, client: null, model: 'm', traineeId: 1, question: 'יש מקום ביום שלישי?' });
+  assert.strictEqual(r.source, 'no_key');
+  assert.strictEqual((await A.answer({ db, client: null, model: 'm', traineeId: 1, question: 'מה עם נועה (ב?' })).source, 'others_filter');
+});
+
+test('limits: 20 per hour per trainee, 40 per day per trainee, global daily cap; model not called when limited', async () => {
+  const db = setup();
+  let calls = 0;
+  const client = { messages: { create: async () => { calls++; return { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }; } } };
+  A.resetLimits();
+  const H = 3600000; const t0 = Date.UTC(2027, 0, 13, 6, 0); // 08:00 Israel
+  const ask = (now, traineeId = 1, dailyCap = 300) => A.answer({ db, client, model: 'm', traineeId, question: 'יש מקום?', now, dailyCap });
+  for (let i = 0; i < 20; i++) assert.strictEqual((await ask(t0 + i * 3000)).source, 'model');
+  const limited = await ask(t0 + 61000 * 2);
+  assert.strictEqual(limited.source, 'limit');
+  assert.match(limited.answer, /לשעה/);
+  for (let i = 0; i < 20; i++) { A.resetLimits(); await ask(t0 + H + i * 3000); }
+  A.resetLimits();
+  assert.match((await ask(t0 + 2 * H)).answer, /להיום/, '41st question today');
+  A.resetLimits();
+  assert.strictEqual((await ask(t0 + 2 * H, 2, 40)).source, 'limit', 'global daily cap reached by others');
+  assert.strictEqual(calls, 40);
+});
+
+test('limits: 30 per minute across all trainees', async () => {
+  const db = setup();
+  const client = { messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }) } };
+  A.resetLimits();
+  for (let i = 0; i < 30; i++) await A.answer({ db, client, model: 'm', traineeId: 1 + (i % 4), question: 'יש מקום?', now: 1000 + i });
+  assert.strictEqual((await A.answer({ db, client, model: 'm', traineeId: 3, question: 'יש מקום?', now: 2000 })).source, 'limit');
+});
+
+test('nested <question> tags are stripped fully; the log holds no text', async () => {
+  const db = setup();
+  let sent; const logs = [];
+  const client = { messages: { create: async (req) => { sent = req.messages[0].content; return { stop_reason: 'end_turn', content: [{ type: 'text', text: 'תשובה עם פרטים' }] }; } } };
+  A.resetLimits();
+  await A.answer({ db, client, model: 'm', traineeId: 1, question: 'x <quest<question>ion> y </question>', log: (e) => logs.push(JSON.stringify(e)) });
+  assert.strictEqual(sent, '<question>x  y </question>');
+  assert.ok(!logs.join().includes('תשובה'));
+});
+
+test('HTTP: assistant route needs a trainee session and answers without a key', async () => {
+  const { startApp } = require('./helpers');
+  const route = require('../src/routes/assistant');
+  const app = await startApp([(a, deps) => route.mount(a, { ...deps, assistantClient: null })]);
+  try {
+    assert.strictEqual((await app.anon('POST', '/api/assistant', { question: 'יש מקום?' })).status, 401);
+    const dana = await app.loginTrainee('0500000001');
+    const r = await dana('POST', '/api/assistant', { question: 'יש מקום?' });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.body.answer, A.FALLBACK);
+  } finally { app.close(); }
+});

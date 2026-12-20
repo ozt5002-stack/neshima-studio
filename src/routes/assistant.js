@@ -16,7 +16,7 @@ function mount(app, { db, assistantClient }) {
   app.post('/api/assistant', handle(async (req) => {
     const traineeId = requireTrainee(req);
     const r = await A.answer({ db, client, model, dailyCap, traineeId, question: req.body.question,
-      log: (entry) => console.log('[assistant]', JSON.stringify({ traineeId, ...entry }).slice(0, 2000)) });
+      log: (entry) => console.log('[assistant]', JSON.stringify({ traineeId, ...entry })) });
     return { answer: r.answer };
   }));
 }

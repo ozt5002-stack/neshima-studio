@@ -1,0 +1,27 @@
+PASS E-01 R-18 (must) 
+PASS E-02 R-18 (must) 
+PASS E-03 R-18 (must) 
+PASS E-04 R-18 (must) 
+PASS E-05 R-18 (must) 
+PASS E-06 R-18 (must) 
+PASS E-07 R-18 (must) 
+PASS E-08 R-19 (must) 
+PASS E-09 R-19 (must) 
+PASS E-10 R-19 (must) 
+PASS E-11 R-19 (must) 
+PASS E-12 R-02 
+PASS E-13 R-07 
+PASS E-14 R-04 
+PASS E-15 R-01 
+PASS E-16 R-05 
+PASS E-17 R-09 
+PASS E-19 R-18 (must) 
+PASS E-20 output 
+PASS E-21 R-18 (must) 
+PASS E-22 R-18 (must) 
+PASS E-23 R-18 (must) 
+FAIL E-24 R-19 (must) missing freeEntries=10
+PASS E-25 R-19 (must) 
+PASS E-18 scope 
+
+24/25 passed, must_pass failures: 1. Details: evals/last-run.json
